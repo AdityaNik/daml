@@ -1,0 +1,26 @@
+module Loan where
+
+template Loan
+  with
+    lender: Party
+    borrower: Party
+    amount: Decimal
+    comment: Text
+  
+  where
+    signatory lender, borrower
+
+    choice Repay: ContractId Loan
+      with 
+        repayAmount: Decimal
+      controller borrower
+      do
+        assertMsg "Loan amount must be greater than 0" (amount > 0.0)
+
+        do
+          assertMsg "Repay amount must be greater than 0" (repayAmount > 0.0 && repayAmount < amount)
+  
+          create this with
+            amount = amount - repayAmount
+
+        
